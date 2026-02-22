@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+  <h2>Simple Interest Loan Calculator</h2>
+
+  <form method="POST" id="loanForm">
+    {% csrf_token %}
+
+    <div class="card p-3 mt-2">
+
+      <!-- Principal -->
+      <div class="mb-3">
+        <label>
+          Principal Amount:
+          <strong>₹ <span id="pVal">{{ result.principal|default:50000 }}</span></strong>
+        </label>
+
+        <input id="principal" name="principal" type="range"
+               min="1000" max="1000000" step="1000"
+               value="{{ result.principal|default:50000 }}"
+               class="form-range"
+               oninput="syncPrincipal(this.value)">
+      </div>
+
+      <div class="mb-3">
+        <input id="principalInput" type="number" class="form-control"
+               value="{{ result.principal|default:50000 }}"
+               oninput="syncPrincipal(this.value)">
+      </div>
+
+      <!-- Rate -->
+      <div class="mb-3">
+        <label>
+          Rate of Interest:
+          <strong><span id="rateVal">{{ result.rate|default:10 }}</span>%</strong>
+        </label>
+
+        <input id="rate" name="rate" type="range"
+               min="1" max="30" step="0.5"
+               value="{{ result.rate|default:10 }}"
+               class="form-range"
+               oninput="autoSubmit(this.value, 'rateVal')">
+      </div>
+
+      <!-- Time -->
+      <div class="mb-3">
+        <label>
+          Time Period:
+          <strong><span id="timeVal">{{ result.time|default:1 }}</span> Years</strong>
+        </label>
+
+        <input id="time" name="time" type="range"
+               min="1" max="20" step="1"
+               value="{{ result.time|default:1 }}"
+               class="form-range"
+               oninput="autoSubmit(this.value, 'timeVal')">
+      </div>
+
+    </div>
+  </form>
+
+  {% if result %}
+  <div class="card p-3 mt-3">
+    <h4>Result</h4>
+
+    <p><strong>Principal:</strong> ₹ {{ result.principal }}</p>
+    <p><strong>Interest Rate:</strong> {{ result.rate }}%</p>
+    <p><strong>Time:</strong> {{ result.time }} Years</p>
+
+    <hr>
+
+    <p><strong>Simple Interest:</strong> ₹ {{ result.si }}</p>
+    <p><strong>Total Payable:</strong>
+      <span class="text-success fw-bold">₹ {{ result.total }}</span>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function syncPrincipal(val) {
+  document.getElementById("principal").value = val;
+  document.getElementById("principalInput").value = val;
+  document.getElementById("pVal").innerText = val;
+  document.getElementById("loanForm").submit();
+}
+
+function autoSubmit(val, spanId) {
+  document.getElementById(spanId).innerText = val;
+  document.getElementById("loanForm").submit();
+}
+</script>
+
+{% endblock %}

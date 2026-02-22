@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+
+  <h2 class="fw-bold mb-3">Customer Dashboard</h2>
+
+  <div class="d-flex align-items-center mb-4">
+    {% if profile.profile_pic %}
+      <img src="{{ profile.profile_pic.url }}"
+           class="rounded-circle me-3"
+           width="80" height="80"
+           style="object-fit: cover;">
+    {% else %}
+      <img src="/media/profile_pics/default.png"
+           class="rounded-circle me-3"
+           width="80" height="80">
+    {% endif %}
+    <div>
+      <h5 class="mb-0">{{ user.username }}</h5>
+      <a href="{% url 'profile_edit' %}" class="text-decoration-none">Edit Profile Photo</a>
+    </div>
+  </div>
+
+  <!-- ===== ACCOUNT SELECT BUTTONS ===== -->
+  <div class="mb-3">
+    {% for acc in accounts %}
+      <button class="btn btn-outline-primary me-2 account-btn"
+              onclick="showAccount('{{ acc.id }}')">
+        {{ acc.branch.name }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- ===== ACCOUNTS DETAIL ===== -->
+  {% for acc in accounts %}
+  <div class="card p-3 shadow-sm mb-3 account-detail" id="account-{{ acc.id }}" style="display: none;">
+
+    <p><b>Account Number:</b> {{ acc.account_number }}</p>
+    <p><b>Branch:</b> {{ acc.branch.name }}</p>
+    <p><b>Balance:</b> ₹{{ acc.balance }}</p>
+
+    <div class="d-grid gap-2">
+
+      <!-- Message manager -->
+      <a href="{% url 'send_message_to_manager' %}?branch={{ acc.branch.id }}"
+         class="btn btn-warning">
+        Message {{ acc.branch.name }} Manager
+      </a>
+
+      <!-- QR Code -->
+      <button class="btn btn-success"
+              onclick="showQR('{{ acc.account_number }}')">
+        Scan QR Code
+      </button>
+
+      <!-- UPI Payment -->
+      <button class="btn btn-primary"
+              onclick="showUpi('{{ acc.branch.name|lower }}', '{{ user.username }}')">
+        Show UPI ID
+      </button>
+
+      <!-- Disable Account -->
+      <button id="disableBtn{{ acc.id }}"
+              class="btn btn-outline-danger"
+              onclick="sendDisableRequest('{{ acc.id }}')">
+        Disable This Account
+      </button>
+
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- ===== QR BOX ===== -->
+  <div id="qrBox" class="card p-3 shadow-sm mb-3 d-none">
+    <h5 class="text-primary">Customer QR Code</h5>
+    <p class="text-muted mb-1">
+      This QR is valid for <b><span id="qrTimer">60</span> sec</b>
+    </p>
+    <div id="qrcode" class="d-flex justify-content-center my-2"></div>
+    <p class="text-danger small">
+      QR will disappear automatically after 60 seconds.
+    </p>
+  </div>
+
+  <!-- ===== UPI BOX ===== -->
+  <div id="upiSection" class="card p-3 d-none">
+    <h5>UPI Details</h5>
+    <p id="upiText" class="fw-bold text-success"></p>
+    <p class="text-muted">Use this UPI ID to receive payments.</p>
+  </div>
+
+  <!-- ===== MESSAGES ===== -->
+  <h4 class="mt-4">Your Messages</h4>
+
+  {% if messages %}
+    <table class="table table-bordered">
+      <thead class="table-primary">
+        <tr>
+          <th>Message</th>
+          <th>Reply</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in messages %}
+          <tr>
+            <td>{{ m.message }}</td>
+            <td>{% if m.reply %}{{ m.reply }}{% else %}<span class="text-muted">Pending</span>{% endif %}</td>
+            <td>{{ m.created_at }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No messages yet.</p>
+  {% endif %}
+
+</div>
+
+<!-- Existing dashboard content -->
+<a href="{% url 'my_statement' %}" class="btn btn-info mt-3 w-100">
+  View My Statements
+</a>
+
+
+<!-- ===== JS ===== -->
+<script>
+let qrTimerInterval = null;
+
+// ===== Show QR code =====
+function showQR(accountNumber) {
+  if (qrTimerInterval) clearInterval(qrTimerInterval);
+  document.getElementById("qrcode").innerHTML = "";
+
+  const box = document.getElementById("qrBox");
+  box.classList.remove("d-none");
+
+  new QRCode(document.getElementById("qrcode"), {
+    text: accountNumber,
+    width: 180,
+    height: 180,
+  });
+
+  let timeLeft = 60;
+  document.getElementById("qrTimer").innerText = timeLeft;
+
+  qrTimerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("qrTimer").innerText = timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(qrTimerInterval);
+      box.classList.add("d-none");
+      document.getElementById("qrcode").innerHTML = "";
+    }
+  }, 1000);
+}
+
+// ===== Show UPI =====
+function showUpi(branchName, username) {
+  document.getElementById("upiText").innerText =
+    username + "@" + branchName;
+  document.getElementById("upiSection").classList.remove("d-none");
+}
+
+// ===== Disable Account =====
+function sendDisableRequest(accountId) {
+  fetch(`/request-disable-account/${accountId}/`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success") {
+        const btn = document.getElementById("disableBtn" + accountId);
+        btn.innerText = "Request Sent";
+        btn.disabled = true;
+      }
+    });
+}
+
+// ===== Show selected account (tab-style) =====
+function showAccount(accountId) {
+  const allDetails = document.querySelectorAll('.account-detail');
+  allDetails.forEach(div => div.style.display = 'none');
+
+  const selected = document.getElementById('account-' + accountId);
+  if (selected) selected.style.display = 'block';
+}
+
+// ===== On page load, show first account =====
+window.addEventListener('DOMContentLoaded', (event) => {
+  const firstAcc = document.querySelector('.account-detail');
+  if(firstAcc) firstAcc.style.display = 'block';
+});
+</script>
+
+{% endblock %}

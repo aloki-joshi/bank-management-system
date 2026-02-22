@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+  <h2>My Statements</h2>
+
+  {% if statements %}
+  <table class="table table-bordered table-striped mt-3">
+    <thead class="table-primary">
+      <tr>
+        <th>#</th>
+        <th>Type</th>
+        <th>Amount (₹)</th>
+        <th>Balance After (₹)</th>
+        <th>Date & Time</th>
+        <th>Manager</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in statements %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ s.transaction_type|title }}</td>
+        <td>{{ s.amount }}</td>
+        <td>{{ s.balance_after }}</td>
+        <td>{{ s.created_at|date:"d M Y H:i:s" }}</td>
+        <td>
+          {% if s.updated_by %}
+            {{ s.updated_by.username }}
+          {% else %}
+            System
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="text-muted mt-3">No transactions yet.</p>
+  {% endif %}
+
+</div>
+<a href="{% url 'download_statement' %}" class="btn btn-primary">
+    Download Statement
+</a>
+
+{% endblock %}

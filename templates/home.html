@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero text-center">
+  <div class="container">
+
+    <h1>Smart Banking for a Digital World</h1>
+
+    <p class="mt-3">
+      Experience secure, fast, and modern banking solutions
+    </p>
+
+    <div class="mt-4">
+      <a href="{% url 'login' %}" class="btn btn-light hero-btn mt-2">
+        Open an Account
+      </a>
+
+      <a href="{% url 'register' %}" class="btn btn-light hero-btn mt-2">
+        Internet Banking
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-5">Banking Features</h2>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="service-card text-center">
+          <h4>💳 Account Management</h4>
+          <p>Track balances and manage accounts easily.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="service-card text-center">
+          <h4>🏦 Branch Network</h4>
+          <p>Multiple branches with role-based access.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="service-card text-center">
+          <h4>🔐 Secure Transactions</h4>
+          <p>Advanced authentication & monitoring.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="service-card text-center">
+          <h4>⚡ Fast Services</h4>
+          <p>Instant deposits & transfers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

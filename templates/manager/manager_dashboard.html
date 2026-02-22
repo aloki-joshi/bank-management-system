@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+ <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+<h2>Manager Dashboard</h2>
+
+<p>Manager Name: {{ user.username }}</p>
+<p>Branch: {{ manager_branch.name|default:"No branch assigned" }}</p>
+
+<h3 class="mt-4">Customers in your branch</h3>
+
+{% if customers %}
+<table class="table table-striped mt-2">  
+  <thead class="table-primary">
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Balance</th>
+      <th>Update</th>
+      <th>Message</th>
+      <th>Reply</th>
+      <th>Approve Request</th>
+
+      
+    </tr>
+  </thead>
+
+  <tbody>
+  {% for customer in customers %}
+    {% with msg=customer.user.sent_messages.last %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ customer.user.username }}</td>
+      <td>{{ customer.user.email }}</td>
+      <td>{{ customer.balance }}</td>
+      <td>
+<a href="{% url 'edit_balance' customer.id %}"
+
+     class="btn btn-sm btn-warning">
+     View / Edit
+  </a>
+</td>
+
+
+      <td>
+        {% if msg %}
+            {{ msg.message }}
+        {% else %}
+            -
+        {% endif %}
+      </td>
+
+      <td>
+        {% if msg %}
+            {% if msg.reply %}
+                <!-- Reply already sent → show tick -->
+                <img src="{% static 'images/tick.png' %}" width="28">
+            {% else %}
+                <!-- No reply yet → show reply button -->
+                <a href="{% url 'reply_to_customer' customer.user.id %}"
+                   class="btn btn-sm btn-primary">
+                   Reply
+                </a>
+            {% endif %}
+        {% else %}
+            -
+        {% endif %}
+      </td>
+    <td>
+  {% if customer.disable_request %}
+    <button class="btn btn-danger btn-sm"
+            onclick="openApproveModal({{ customer.id }})">
+      Approve
+    </button>
+  {% else %}
+    <span class="text-muted">No Request</span>
+  {% endif %}
+</td>
+
+
+
+
+    </tr>
+    {% endwith %}
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="modal fade" id="approveModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirm Approval</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p id="approveText">
+          Are you sure to approve and delete this customer?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button class="btn btn-danger" onclick="approveCustomer()">
+          OK
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+{% else %}
+<p>No customers found.</p>
+{% endif %}
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script>
+let selectedProfileId = null;
+
+function openApproveModal(profileId) {
+  selectedProfileId = profileId;
+  new bootstrap.Modal(
+    document.getElementById("approveModal")
+  ).show();
+}
+
+function approveCustomer() {
+  fetch(`/approve-disable/${selectedProfileId}/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": document.getElementById("csrfToken").value
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "deleted") {
+      location.reload();
+    }
+  });
+}
+
+</script>
+{% endblock %}
+
+

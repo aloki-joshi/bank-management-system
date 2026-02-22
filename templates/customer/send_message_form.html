@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4">
+
+  <h3 class="fw-bold mb-2">Send Message to Manager</h3>
+
+  <div class="card p-3 shadow-sm">
+
+    <p><b>Customer:</b> {{ customer.username }}</p>
+    <p><b>Manager:</b> {{ manager.username }}</p>
+    <p><b>Branch:</b> {{ branch.name }}</p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <textarea name="message" rows="4" class="form-control" required
+      placeholder="Write your message..."></textarea>
+
+      <button class="btn btn-success mt-3">Send</button>
+    </form>
+
+  </div>
+
+</div>
+
+{% endblock %}
